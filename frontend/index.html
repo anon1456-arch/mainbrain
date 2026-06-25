@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MAINBRAIN — RF Situational Awareness</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            background: #0a0e17;
+            color: #c8d6e5;
+            overflow: hidden;
+        }
+        .app-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            grid-template-rows: 48px 1fr 200px;
+            height: 100vh;
+            gap: 1px;
+            background: #1a1f2e;
+        }
+        /* Header */
+        .header {
+            grid-column: 1 / -1;
+            background: #0d1117;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            border-bottom: 1px solid #21262d;
+        }
+        .header h1 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #58a6ff;
+            letter-spacing: 2px;
+        }
+        .header .status {
+            margin-left: auto;
+            display: flex;
+            gap: 16px;
+            font-size: 11px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 4px;
+        }
+        .status-dot.online { background: #3fb950; }
+        .status-dot.offline { background: #f85149; }
+
+        /* Sidebar */
+        .sidebar {
+            background: #0d1117;
+            padding: 12px;
+            overflow-y: auto;
+            border-right: 1px solid #21262d;
+        }
+        .sidebar h3 {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8b949e;
+            margin-bottom: 8px;
+        }
+        .detection-item {
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .detection-item:hover { border-color: #58a6ff; }
+        .detection-item .freq { color: #58a6ff; font-weight: 600; }
+        .detection-item .type { color: #8b949e; }
+        .detection-item .power { color: #f0883e; }
+        .threat-badge {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 600;
+        }
+        .threat-none { background: #1f2937; color: #6b7280; }
+        .threat-low { background: #064e3b; color: #34d399; }
+        .threat-medium { background: #78350f; color: #fbbf24; }
+        .threat-high { background: #7f1d1d; color: #f87171; }
+        .threat-critical { background: #4c0519; color: #fb7185; }
+
+        /* Map */
+        .map-container {
+            position: relative;
+        }
+        #map {
+            width: 100%;
+            height: 100%;
+            background: #0d1117;
+        }
+
+        /* Right panel */
+        .info-panel {
+            background: #0d1117;
+            padding: 12px;
+            overflow-y: auto;
+            border-left: 1px solid #21262d;
+        }
+        .info-panel h3 {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8b949e;
+            margin-bottom: 8px;
+        }
+        .sensor-card {
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 6px;
+            font-size: 11px;
+        }
+        .sensor-card .name { color: #58a6ff; font-weight: 600; }
+
+        /* Spectrum panel (bottom) */
+        .spectrum-panel {
+            grid-column: 1 / -1;
+            background: #0d1117;
+            border-top: 1px solid #21262d;
+            position: relative;
+        }
+        #spectrum-canvas {
+            width: 100%;
+            height: 100%;
+        }
+        .spectrum-label {
+            position: absolute;
+            top: 8px;
+            left: 12px;
+            font-size: 10px;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>MAINBRAIN</h1>
+            <div class="status">
+                <span><span class="status-dot online" id="ws-status"></span>LIVE</span>
+                <span id="detection-count">0 detections</span>
+                <span id="sensor-count">0 sensors</span>
+            </div>
+        </div>
+
+        <!-- Left sidebar: detections -->
+        <div class="sidebar" id="detection-list">
+            <h3>Recent Detections</h3>
+        </div>
+
+        <!-- Map -->
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+
+        <!-- Right panel: sensors & info -->
+        <div class="info-panel" id="info-panel">
+            <h3>Sensors</h3>
+            <div id="sensor-list"></div>
+            <h3 style="margin-top: 16px;">System</h3>
+            <div class="sensor-card">
+                <div>Pipeline: <span id="pipeline-status" style="color:#3fb950">Active</span></div>
+                <div>Classifier: <span id="classifier-status" style="color:#3fb950">Loaded</span></div>
+                <div>Node-RED: <span id="nodered-status" style="color:#8b949e">Checking...</span></div>
+            </div>
+        </div>
+
+        <!-- Spectrum waterfall (bottom) -->
+        <div class="spectrum-panel">
+            <span class="spectrum-label">Spectrum Waterfall</span>
+            <canvas id="spectrum-canvas"></canvas>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="src/main.js"></script>
+</body>
+</html>

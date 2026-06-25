@@ -1,0 +1,80 @@
+[
+    {
+        "id": "mainbrain-flow",
+        "type": "tab",
+        "label": "MAINBRAIN Signal Processing",
+        "disabled": false
+    },
+    {
+        "id": "detection-input",
+        "type": "http in",
+        "z": "mainbrain-flow",
+        "name": "Detection Input",
+        "url": "/mainbrain/detection",
+        "method": "post",
+        "x": 150,
+        "y": 100
+    },
+    {
+        "id": "threat-filter",
+        "type": "switch",
+        "z": "mainbrain-flow",
+        "name": "Threat Level Filter",
+        "property": "payload.threat_level",
+        "rules": [
+            {"t": "eq", "v": "critical", "vt": "str"},
+            {"t": "eq", "v": "high", "vt": "str"},
+            {"t": "eq", "v": "medium", "vt": "str"},
+            {"t": "else"}
+        ],
+        "x": 380,
+        "y": 100,
+        "wires": [["critical-alert"], ["high-alert"], ["log-detection"], ["log-detection"]]
+    },
+    {
+        "id": "critical-alert",
+        "type": "function",
+        "z": "mainbrain-flow",
+        "name": "Critical Alert",
+        "func": "msg.payload = {\n  alert: 'CRITICAL',\n  signal_type: msg.payload.signal_type,\n  freq_mhz: msg.payload.center_freq_hz / 1e6,\n  power_dbm: msg.payload.power_dbm,\n  timestamp: new Date().toISOString()\n};\nreturn msg;",
+        "x": 600,
+        "y": 60
+    },
+    {
+        "id": "high-alert",
+        "type": "function",
+        "z": "mainbrain-flow",
+        "name": "High Alert",
+        "func": "msg.payload = {\n  alert: 'HIGH',\n  signal_type: msg.payload.signal_type,\n  freq_mhz: msg.payload.center_freq_hz / 1e6,\n  timestamp: new Date().toISOString()\n};\nreturn msg;",
+        "x": 600,
+        "y": 120
+    },
+    {
+        "id": "log-detection",
+        "type": "debug",
+        "z": "mainbrain-flow",
+        "name": "Log Detection",
+        "active": true,
+        "x": 600,
+        "y": 200
+    },
+    {
+        "id": "alert-input",
+        "type": "http in",
+        "z": "mainbrain-flow",
+        "name": "Alert Input",
+        "url": "/mainbrain/alert",
+        "method": "post",
+        "x": 150,
+        "y": 300
+    },
+    {
+        "id": "detection-response",
+        "type": "http response",
+        "z": "mainbrain-flow",
+        "name": "",
+        "statusCode": "200",
+        "x": 600,
+        "y": 260
+    }
+]
