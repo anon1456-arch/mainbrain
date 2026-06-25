@@ -77,14 +77,16 @@ async def ws_stream(websocket: WebSocket) -> None:
     try:
         while True:
             await websocket.receive_text()
-    except WebSocketDisconnect:
+    except (WebSocketDisconnect, Exception):
+        pass
+    finally:
         _ws_clients.discard(websocket)
 
 
 async def _broadcast(data: dict) -> None:  # type: ignore[type-arg]
     """Send data to all connected WebSocket clients."""
     disconnected: set[WebSocket] = set()
-    for ws in _ws_clients:
+    for ws in list(_ws_clients):
         try:
             await ws.send_json(data)
         except Exception:

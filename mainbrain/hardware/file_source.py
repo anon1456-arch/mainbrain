@@ -48,6 +48,8 @@ class FileSourceDevice(SDRDevice):
         else:
             remainder = end - len(self._data)
             chunk = np.concatenate([self._data[self._position :], self._data[:remainder]])
+        if len(self._data) == 0:
+            raise RuntimeError("IQ file is empty")
         self._position = end % len(self._data)
         delay = num_samples / self._sample_rate_hz
         await asyncio.sleep(delay)

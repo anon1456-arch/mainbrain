@@ -36,16 +36,21 @@ const sensorLayer = L.layerGroup().addTo(map);
 
 let detections = [];
 let ws = null;
+let pingInterval = null;
 
 // ─── WebSocket ──────────────────────────────────────────────────────────────
 
 function connectWebSocket() {
+    if (pingInterval) {
+        clearInterval(pingInterval);
+        pingInterval = null;
+    }
+
     ws = new WebSocket(WS_URL);
 
     ws.onopen = () => {
         document.getElementById('ws-status').className = 'status-dot online';
-        // Ping keepalive
-        setInterval(() => {
+        pingInterval = setInterval(() => {
             if (ws.readyState === WebSocket.OPEN) {
                 ws.send(JSON.stringify({ type: 'ping' }));
             }
@@ -63,6 +68,10 @@ function connectWebSocket() {
 
     ws.onclose = () => {
         document.getElementById('ws-status').className = 'status-dot offline';
+        if (pingInterval) {
+            clearInterval(pingInterval);
+            pingInterval = null;
+        }
         setTimeout(connectWebSocket, 3000);
     };
 
