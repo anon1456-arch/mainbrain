@@ -1,0 +1,19 @@
+{
+  "name": "mainbrain-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MAINBRAIN RF Situational Awareness Dashboard",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "cesium": "1.117.0",
+    "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "vite": "5.2.11",
+    "vite-plugin-cesium": "1.2.23"
+  }
+}

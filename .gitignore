@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+*.egg
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment
+.env
+*.env.local
+
+# Data files
+data/sigmf/*.sigmf-data
+data/sigmf/*.sigmf-meta
+data/*.iq
+*.raw
+
+# ML Models
+models/*.pt
+models/*.pth
+models/*.onnx
+
+# Node modules
+node_modules/
+frontend/dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# Logs
+*.log

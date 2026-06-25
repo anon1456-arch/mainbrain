@@ -1,0 +1,72 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mainbrain"
+version = "0.1.0"
+description = "Passive RF Situational Awareness Platform — real-time spectrum capture, AI-driven classification, geolocation, and visualization"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "MAINBRAIN Contributors" }
+]
+
+dependencies = [
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",
+    "pyzmq>=26.0.0",
+    "redis>=5.0.0",
+    "confluent-kafka>=2.4.0",
+    "numpy>=1.26.0",
+    "scipy>=1.13.0",
+    "sigmf>=1.1.0",
+    "websockets>=12.0",
+    "httpx>=0.27.0",
+    "structlog>=24.1.0",
+    "orjson>=3.10.0",
+]
+
+[project.optional-dependencies]
+ml = [
+    "torch>=2.3.0",
+    "torchsig>=0.5.0",
+    "scikit-learn>=1.5.0",
+]
+gpu = [
+    "cupy>=13.0.0",
+]
+monitoring = [
+    "pyModeS>=2.19",
+]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.4.0",
+    "mypy>=1.10.0",
+    "httpx>=0.27.0",
+]
+
+[project.scripts]
+mainbrain = "mainbrain.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mainbrain"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
