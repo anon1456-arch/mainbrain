@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from mainbrain.core.config import settings
@@ -29,6 +30,14 @@ app = FastAPI(
     description="Passive RF Situational Awareness Platform",
     version="0.1.0",
     lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -56,7 +65,8 @@ async def add_detection(detection: Detection) -> Detection:
     _detections.append(detection)
     if len(_detections) > 10000:
         _detections.pop(0)
-    asyncio.create_task(_broadcast(detection.model_dump(mode="json")))
+    payload = {"type": "detection", "data": detection.model_dump(mode="json")}
+    asyncio.create_task(_broadcast(payload))
     return detection
 
 
